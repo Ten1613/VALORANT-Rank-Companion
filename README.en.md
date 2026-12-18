@@ -28,7 +28,7 @@
 
 | Shortcut | Action |
 | :--- | :--- |
-| `Alt + Shift + V` | Show / Hide window (or exit click-through mode) |
+| `Alt + Shift + V` | Show / Hide window |
 | `F5` | Manual refresh |
 
 ---
