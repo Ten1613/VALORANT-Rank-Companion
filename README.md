@@ -9,6 +9,12 @@
 </p>
 
 <p align="center">
+  <a href="https://github.com/Ten1613/VALORANT-Rank-Companion/releases">
+    <img src="https://img.shields.io/github/downloads/Ten1613/VALORANT-Rank-Companion/total?style=flat-square&label=%E4%B8%8B%E8%BC%89%E6%AC%A1%E6%95%B8&color=2dd48f" alt="下載次數" />
+  </a>
+</p>
+
+<p align="center">
   輕量、原生的 VALORANT 桌面戰績與多帳號管理工具。
 </p>
 

@@ -9,6 +9,12 @@
 </p>
 
 <p align="center">
+  <a href="https://github.com/Ten1613/VALORANT-Rank-Companion/releases">
+    <img src="https://img.shields.io/github/downloads/Ten1613/VALORANT-Rank-Companion/total?style=flat-square&label=Downloads&color=2dd48f" alt="Downloads" />
+  </a>
+</p>
+
+<p align="center">
   A lightweight, native desktop companion for VALORANT match stats, skins, and account switching.
 </p>
 
