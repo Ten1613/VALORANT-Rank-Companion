@@ -54,4 +54,11 @@ The binary will be built at `target\release\vrc.exe`.
 
 - Based on [zayKenyon/VALORANT-rank-yoinker](https://github.com/zayKenyon/VALORANT-rank-yoinker), rebuilt as a native Rust desktop app.
 - Licensed under the **ISC License** — see [LICENSE](LICENSE) for details.
-- Not affiliated with Riot Games.
+
+---
+
+## Disclaimer
+
+THIS PROJECT IS NOT ASSOCIATED OR ENDORSED BY RIOT GAMES. Riot Games, and all associated properties are trademarks or registered trademarks of Riot Games, Inc.
+
+Whilst effort has been made to abide by Riot's API rules; you acknowledge that use of this software is done so at your own risk.

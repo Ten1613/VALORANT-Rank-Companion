@@ -1,4 +1,4 @@
-﻿<p align="center">
+<p align="center">
   <img src="assets/vrc-icon.png" alt="VRC Logo" width="110" height="110" />
 </p>
 
@@ -54,4 +54,11 @@ cargo build --release
 
 - 本專案基於 [zayKenyon/VALORANT-rank-yoinker](https://github.com/zayKenyon/VALORANT-rank-yoinker) 修改並以 Rust 重寫桌面端。
 - 依 **ISC License** 授權釋出，詳見 [LICENSE](LICENSE)。
-- 本專案與 Riot Games 無任何官方關聯。
+
+---
+
+## 免責聲明
+
+本專案與 Riot Games 無任何關聯，亦未獲得 Riot Games 之背書或認可。Riot Games 及所有相關資產皆為 Riot Games, Inc. 之商標或註冊商標。
+
+儘管我們已盡力遵守 Riot 的 API 使用規範，使用本軟體仍需自行承擔相關風險。
