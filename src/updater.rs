@@ -31,6 +31,46 @@ pub fn cleanup_old_binary() {
     }
 }
 
+/// Ensure a `VRC.lnk` shortcut exists on the user's Windows Desktop.
+#[cfg(windows)]
+pub fn ensure_desktop_shortcut() {
+    use std::os::windows::process::CommandExt;
+    const CREATE_NO_WINDOW: u32 = 0x08000000;
+
+    let Ok(exe) = std::env::current_exe() else {
+        return;
+    };
+    let exe_str = exe.to_string_lossy();
+    let work_dir = exe
+        .parent()
+        .map(|p| p.to_string_lossy().into_owned())
+        .unwrap_or_default();
+
+    let escaped_exe = exe_str.replace('\'', "''");
+    let escaped_dir = work_dir.replace('\'', "''");
+    let script = format!(
+        "$desk = [Environment]::GetFolderPath('Desktop'); \
+         $lnkPath = Join-Path $desk 'VRC.lnk'; \
+         if (-not (Test-Path $lnkPath)) {{ \
+             $ws = New-Object -ComObject WScript.Shell; \
+             $sc = $ws.CreateShortcut($lnkPath); \
+             $sc.TargetPath = '{escaped_exe}'; \
+             $sc.WorkingDirectory = '{escaped_dir}'; \
+             $sc.IconLocation = '{escaped_exe},0'; \
+             $sc.Description = 'VALORANT-Rank-Companion'; \
+             $sc.Save(); \
+         }}"
+    );
+
+    let _ = std::process::Command::new("powershell")
+        .args(["-NoProfile", "-WindowStyle", "Hidden", "-Command", &script])
+        .creation_flags(CREATE_NO_WINDOW)
+        .spawn();
+}
+
+#[cfg(not(windows))]
+pub fn ensure_desktop_shortcut() {}
+
 pub fn parse_semver(raw: &str) -> Option<(u64, u64, u64)> {
     let clean = raw.trim().trim_start_matches(['v', 'V']);
     let core = clean.split('-').next()?.trim();

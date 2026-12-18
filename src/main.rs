@@ -13,6 +13,9 @@ use std::sync::Arc;
 use tokio::runtime::Runtime;
 
 fn main() -> eframe::Result<()> {
+    #[cfg(not(debug_assertions))]
+    updater::ensure_desktop_shortcut();
+
     let args: Vec<String> = std::env::args().collect();
     let launch = parse_launch_options(&args);
     let runtime = Arc::new(Runtime::new().expect("failed to create tokio runtime for VRC"));
