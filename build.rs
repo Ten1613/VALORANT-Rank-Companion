@@ -5,7 +5,7 @@ fn main() {
         let mut res = winres::WindowsResource::new();
         res.set_icon("assets/vrc-icon.ico");
         res.set("ProductName", "Vrc");
-        res.set("FileDescription", "Vrc - VALORANT Rank Companion");
+        res.set("FileDescription", "VALORANT-Rank-Companion");
         if let Err(err) = res.compile() {
             println!("cargo:warning=failed to embed Windows icon: {err}");
         }
