@@ -35,7 +35,7 @@
 
 ## 下載與使用
 
-1. 前往 [Releases](https://github.com/Ten1613/VALORANT-Rank-Companion/releases) 下載最新的 `vrc.exe`。
+1. 前往 [Releases](https://github.com/Ten1613/VALORANT-Rank-Companion/releases) 下載最新的 `VRC.exe`。
 2. 直接執行即可使用。
 
 ### 自行建置（Windows）
@@ -46,7 +46,7 @@
 cargo build --release
 ```
 
-執行檔會產生在 `target\release\vrc.exe`。
+執行檔會產生在 `target\release\VRC.exe`。
 
 ---
 

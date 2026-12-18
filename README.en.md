@@ -35,8 +35,8 @@
 
 ## Download & Build
 
-1. Download the latest `vrc.exe` from [Releases](https://github.com/Ten1613/VALORANT-Rank-Companion/releases).
-2. Run `vrc.exe`.
+1. Download the latest `VRC.exe` from [Releases](https://github.com/Ten1613/VALORANT-Rank-Companion/releases).
+2. Run `VRC.exe`.
 
 ### Build from Source (Windows)
 
@@ -46,7 +46,7 @@ Requires [Rust](https://rustup.rs/):
 cargo build --release
 ```
 
-The binary will be built at `target\release\vrc.exe`.
+The binary will be built at `target\release\VRC.exe`.
 
 ---
 

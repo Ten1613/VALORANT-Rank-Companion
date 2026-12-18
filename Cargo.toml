@@ -5,6 +5,10 @@ description = "VRC (VALORANT Rank Companion) — Native Rust Dark Frosted-Glass 
 authors = ["vRY"]
 edition = "2021"
 
+[[bin]]
+name = "VRC"
+path = "src/main.rs"
+
 [dependencies]
 eframe = { version = "0.30", features = ["default_fonts", "glow"] }
 egui = "0.30"
