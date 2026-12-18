@@ -14,6 +14,12 @@
 
 ---
 
+## Screenshots
+
+![Match Overview](assets/preview-overview.jpg)
+
+---
+
 ## Features
 
 - **Live Match Tracker**: Automatically detects lobby, agent select, and in-game states, showing ranks, RR, peak rank, win rate, K/D, and headshot %.
