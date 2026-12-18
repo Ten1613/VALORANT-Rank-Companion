@@ -154,7 +154,7 @@ fn removal_dialog(
                 ui.label(RichText::new(&account.riot_id).color(TEXT_SECONDARY));
             }
             ui.label(
-                "將清除這個帳號在 Vrc 儲存的登入資料與快照。此動作無法復原，Riot 帳號本身會保留。",
+                "將清除這個帳號在 VRC 儲存的登入資料與快照。此動作無法復原，Riot 帳號本身會保留。",
             );
             ui.add_space(12.0);
             ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
@@ -1329,7 +1329,7 @@ fn render_right_drawer(
                     let s = &mut vault.settings;
                     setting_toggle_row(
                         ui,
-                        "開啟 Vrc 時自動登入預設帳號",
+                        "開啟 VRC 時自動登入預設帳號",
                         "偵測到遊戲尚未開啟時自動以預設帳號拉起",
                         &mut s.auto_login_on_launch,
                     );
@@ -1555,7 +1555,7 @@ fn render_right_drawer(
                                 ui.add_space(8.0);
                                 ui.checkbox(
                                     &mut form.is_default,
-                                    "設為開啟 Vrc 時預設自動登入帳號",
+                                    "設為開啟 VRC 時預設自動登入帳號",
                                 );
 
                                 if let Some(ref err) = form.error {

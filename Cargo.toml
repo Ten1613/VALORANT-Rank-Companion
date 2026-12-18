@@ -1,6 +1,6 @@
 [package]
 name = "vrc"
-version = "3.0.0"
+version = "3.0.1"
 description = "VRC (VALORANT Rank Companion) — Native Rust Dark Frosted-Glass HUD"
 authors = ["vRY"]
 edition = "2021"

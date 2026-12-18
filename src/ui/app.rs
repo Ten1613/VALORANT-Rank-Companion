@@ -1332,7 +1332,7 @@ fn find_vrc_window() -> isize {
     extern "system" {
         fn FindWindowW(lp_class_name: *const u16, lp_window_name: *const u16) -> isize;
     }
-    let title: Vec<u16> = "Vrc\0".encode_utf16().collect();
+    let title: Vec<u16> = "VRC\0".encode_utf16().collect();
     unsafe { FindWindowW(std::ptr::null(), title.as_ptr()) }
 }
 
