@@ -184,7 +184,6 @@ pub struct VrcApp {
     loadout_category: String,
     overlay_expanded_puuid: Option<String>,
     selected_weapon: String,
-    visible: Arc<AtomicBool>,
     click_through_flag: Arc<AtomicBool>,
     vault: AccountVault,
     accounts_ui: AccountsUiState,
@@ -333,12 +332,19 @@ impl VrcApp {
         let click_through_flag = Arc::new(AtomicBool::new(settings.click_through));
         if let Some(hk_id) = toggle_hotkey_id {
             let hk_ctx = cc.egui_ctx.clone();
-            let hk_vis = visible_flag.clone();
+            let hk_vis = visible_flag;
             let hk_ct = click_through_flag.clone();
             std::thread::spawn(move || {
                 let mut cached_hwnd: isize = find_vrc_window();
+                let mut last_toggle = std::time::Instant::now() - Duration::from_secs(1);
                 while let Ok(event) = GlobalHotKeyEvent::receiver().recv() {
                     if event.id == hk_id && event.state == HotKeyState::Pressed {
+                        let now = std::time::Instant::now();
+                        if now.duration_since(last_toggle) < Duration::from_millis(220) {
+                            continue;
+                        }
+                        last_toggle = now;
+
                         if cached_hwnd == 0 {
                             cached_hwnd = find_vrc_window();
                         }
@@ -347,19 +353,15 @@ impl VrcApp {
                             hk_vis.store(true, Ordering::Relaxed);
                             show_vrc_window(cached_hwnd, true);
                             hk_ctx.send_viewport_cmd(egui::ViewportCommand::MousePassthrough(false));
-                            hk_ctx.send_viewport_cmd(egui::ViewportCommand::Visible(true));
-                            hk_ctx.send_viewport_cmd(egui::ViewportCommand::Focus);
                             hk_ctx.request_repaint();
                             continue;
                         }
                         let next_vis = !hk_vis.load(Ordering::Relaxed);
                         hk_vis.store(next_vis, Ordering::Relaxed);
                         show_vrc_window(cached_hwnd, next_vis);
-                        hk_ctx.send_viewport_cmd(egui::ViewportCommand::Visible(next_vis));
                         if next_vis {
-                            hk_ctx.send_viewport_cmd(egui::ViewportCommand::Focus);
+                            hk_ctx.request_repaint();
                         }
-                        hk_ctx.request_repaint();
                     }
                 }
             });
@@ -409,7 +411,6 @@ impl VrcApp {
             loadout_category: "全部".to_string(),
             overlay_expanded_puuid: initial_overlay_expanded,
             selected_weapon,
-            visible: visible_flag,
             click_through_flag,
             vault,
             accounts_ui: AccountsUiState::default(),
@@ -1347,15 +1348,41 @@ fn show_vrc_window(hwnd: isize, show: bool) {
     }
     const SW_HIDE: i32 = 0;
     const SW_SHOW: i32 = 5;
+    const SW_RESTORE: i32 = 9;
     #[link(name = "user32")]
     extern "system" {
-        fn ShowWindow(h_wnd: isize, n_cmd_show: i32) -> i32;
+        fn ShowWindowAsync(h_wnd: isize, n_cmd_show: i32) -> i32;
+        fn IsIconic(h_wnd: isize) -> i32;
+        fn GetForegroundWindow() -> isize;
+        fn GetWindowThreadProcessId(h_wnd: isize, lpdw_process_id: *mut u32) -> u32;
+        fn AttachThreadInput(id_attach: u32, id_attach_to: u32, f_attach: i32) -> i32;
         fn SetForegroundWindow(h_wnd: isize) -> i32;
+        fn BringWindowToTop(h_wnd: isize) -> i32;
+    }
+    #[link(name = "kernel32")]
+    extern "system" {
+        fn GetCurrentThreadId() -> u32;
     }
     unsafe {
-        ShowWindow(hwnd, if show { SW_SHOW } else { SW_HIDE });
-        if show {
-            SetForegroundWindow(hwnd);
+        if !show {
+            ShowWindowAsync(hwnd, SW_HIDE);
+            return;
+        }
+        let cmd = if IsIconic(hwnd) != 0 { SW_RESTORE } else { SW_SHOW };
+        ShowWindowAsync(hwnd, cmd);
+
+        let fg = GetForegroundWindow();
+        let fg_tid = if fg != 0 {
+            GetWindowThreadProcessId(fg, std::ptr::null_mut())
+        } else {
+            0
+        };
+        let cur_tid = GetCurrentThreadId();
+        let attached = fg_tid != 0 && fg_tid != cur_tid && AttachThreadInput(cur_tid, fg_tid, 1) != 0;
+        SetForegroundWindow(hwnd);
+        BringWindowToTop(hwnd);
+        if attached {
+            AttachThreadInput(cur_tid, fg_tid, 0);
         }
     }
 }
