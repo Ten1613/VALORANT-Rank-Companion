@@ -15,7 +15,7 @@ use tokio::runtime::Runtime;
 fn main() -> eframe::Result<()> {
     let args: Vec<String> = std::env::args().collect();
     let launch = parse_launch_options(&args);
-    let runtime = Arc::new(Runtime::new().expect("failed to create tokio runtime for VRC"));
+    let runtime = Arc::new(Runtime::new().expect("failed to create tokio runtime for Vrc"));
 
     let (init_size, min_size) = if launch.overlay {
         ([460.0, 580.0], [380.0, 360.0])
@@ -24,7 +24,7 @@ fn main() -> eframe::Result<()> {
     };
 
     let mut viewport = egui::ViewportBuilder::default()
-        .with_title("VRC")
+        .with_title("Vrc")
         .with_inner_size(init_size)
         .with_min_inner_size(min_size)
         .with_decorations(false)
@@ -46,7 +46,7 @@ fn main() -> eframe::Result<()> {
 
     let rt_for_app = runtime.clone();
     eframe::run_native(
-        "VRC",
+        "Vrc",
         options,
         Box::new(move |cc| Ok(Box::new(VrcApp::new(cc, rt_for_app, launch)))),
     )
