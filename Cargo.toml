@@ -17,3 +17,6 @@ chrono = "0.4"
 thiserror = "2"
 image = { version = "0.25", default-features = false, features = ["png", "jpeg"] }
 global-hotkey = "0.8"
+
+[target.'cfg(windows)'.build-dependencies]
+winres = "0.1"
