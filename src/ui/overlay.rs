@@ -50,7 +50,7 @@ pub fn render_overlay(
     let (dot, label) = phase_status(snapshot);
     if settings.click_through {
         controls.label(
-            RichText::new("滑鼠穿透中   Alt+Shift+V 恢復操作")
+            RichText::new("滑鼠穿透中   Alt+V 恢復操作")
                 .color(SELF_COLOR)
                 .size(12.5),
         );

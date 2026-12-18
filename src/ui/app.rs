@@ -184,7 +184,8 @@ pub struct VrcApp {
     loadout_category: String,
     overlay_expanded_puuid: Option<String>,
     selected_weapon: String,
-    visible: bool,
+    visible: Arc<AtomicBool>,
+    click_through_flag: Arc<AtomicBool>,
     vault: AccountVault,
     accounts_ui: AccountsUiState,
     auto_login_progress: Arc<Mutex<AutoLoginProgress>>,
@@ -317,7 +318,7 @@ impl VrcApp {
 
         let (hotkey_manager, toggle_hotkey_id) = match GlobalHotKeyManager::new() {
             Ok(mgr) => {
-                let hk = HotKey::new(Some(Modifiers::ALT | Modifiers::SHIFT), Code::KeyV);
+                let hk = HotKey::new(Some(Modifiers::ALT), Code::KeyV);
                 let id = hk.id();
                 if mgr.register(hk).is_ok() {
                     (Some(mgr), Some(id))
@@ -327,6 +328,42 @@ impl VrcApp {
             }
             Err(_) => (None, None),
         };
+
+        let visible_flag = Arc::new(AtomicBool::new(true));
+        let click_through_flag = Arc::new(AtomicBool::new(settings.click_through));
+        if let Some(hk_id) = toggle_hotkey_id {
+            let hk_ctx = cc.egui_ctx.clone();
+            let hk_vis = visible_flag.clone();
+            let hk_ct = click_through_flag.clone();
+            std::thread::spawn(move || {
+                let mut cached_hwnd: isize = find_vrc_window();
+                while let Ok(event) = GlobalHotKeyEvent::receiver().recv() {
+                    if event.id == hk_id && event.state == HotKeyState::Pressed {
+                        if cached_hwnd == 0 {
+                            cached_hwnd = find_vrc_window();
+                        }
+                        if hk_ct.load(Ordering::Relaxed) {
+                            hk_ct.store(false, Ordering::Relaxed);
+                            hk_vis.store(true, Ordering::Relaxed);
+                            show_vrc_window(cached_hwnd, true);
+                            hk_ctx.send_viewport_cmd(egui::ViewportCommand::MousePassthrough(false));
+                            hk_ctx.send_viewport_cmd(egui::ViewportCommand::Visible(true));
+                            hk_ctx.send_viewport_cmd(egui::ViewportCommand::Focus);
+                            hk_ctx.request_repaint();
+                            continue;
+                        }
+                        let next_vis = !hk_vis.load(Ordering::Relaxed);
+                        hk_vis.store(next_vis, Ordering::Relaxed);
+                        show_vrc_window(cached_hwnd, next_vis);
+                        hk_ctx.send_viewport_cmd(egui::ViewportCommand::Visible(next_vis));
+                        if next_vis {
+                            hk_ctx.send_viewport_cmd(egui::ViewportCommand::Focus);
+                        }
+                        hk_ctx.request_repaint();
+                    }
+                }
+            });
+        }
 
         let vault = load_vault();
         let startup_auto_login_pending = vault.settings.auto_login_on_launch
@@ -372,7 +409,8 @@ impl VrcApp {
             loadout_category: "全部".to_string(),
             overlay_expanded_puuid: initial_overlay_expanded,
             selected_weapon,
-            visible: true,
+            visible: visible_flag,
+            click_through_flag,
             vault,
             accounts_ui: AccountsUiState::default(),
             auto_login_progress: Arc::new(Mutex::new(AutoLoginProgress::default())),
@@ -719,22 +757,8 @@ impl VrcApp {
         }
     }
 
-    fn poll_global_hotkey(&mut self, ctx: &egui::Context) {
-        while let Ok(event) = GlobalHotKeyEvent::receiver().try_recv() {
-            if Some(event.id) == self.toggle_hotkey_id && event.state == HotKeyState::Pressed {
-                if self.settings.click_through {
-                    self.settings.click_through = false;
-                    ctx.send_viewport_cmd(egui::ViewportCommand::MousePassthrough(false));
-                    ctx.send_viewport_cmd(egui::ViewportCommand::Focus);
-                    continue;
-                }
-                self.visible = !self.visible;
-                ctx.send_viewport_cmd(egui::ViewportCommand::Visible(self.visible));
-                if self.visible {
-                    ctx.send_viewport_cmd(egui::ViewportCommand::Focus);
-                }
-            }
-        }
+    fn poll_global_hotkey(&mut self, _ctx: &egui::Context) {
+        self.settings.click_through = self.click_through_flag.load(Ordering::Relaxed);
     }
 
     fn handle_window_resize(&self, ctx: &egui::Context, is_maximized: bool) {
@@ -792,6 +816,9 @@ impl eframe::App for VrcApp {
     }
 
     fn update(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
+        if self.settings.click_through {
+            self.click_through_flag.store(true, Ordering::Relaxed);
+        }
         self.poll_global_hotkey(ctx);
         self.textures.poll_uploads(ctx);
         let refresh_cooldown = self.refresh_cooldown_secs();
@@ -1297,3 +1324,41 @@ impl VrcApp {
         }
     }
 }
+
+#[cfg(windows)]
+fn find_vrc_window() -> isize {
+    #[link(name = "user32")]
+    extern "system" {
+        fn FindWindowW(lp_class_name: *const u16, lp_window_name: *const u16) -> isize;
+    }
+    let title: Vec<u16> = "Vrc\0".encode_utf16().collect();
+    unsafe { FindWindowW(std::ptr::null(), title.as_ptr()) }
+}
+
+#[cfg(not(windows))]
+fn find_vrc_window() -> isize {
+    0
+}
+
+#[cfg(windows)]
+fn show_vrc_window(hwnd: isize, show: bool) {
+    if hwnd == 0 {
+        return;
+    }
+    const SW_HIDE: i32 = 0;
+    const SW_SHOW: i32 = 5;
+    #[link(name = "user32")]
+    extern "system" {
+        fn ShowWindow(h_wnd: isize, n_cmd_show: i32) -> i32;
+        fn SetForegroundWindow(h_wnd: isize) -> i32;
+    }
+    unsafe {
+        ShowWindow(hwnd, if show { SW_SHOW } else { SW_HIDE });
+        if show {
+            SetForegroundWindow(hwnd);
+        }
+    }
+}
+
+#[cfg(not(windows))]
+fn show_vrc_window(_hwnd: isize, _show: bool) {}

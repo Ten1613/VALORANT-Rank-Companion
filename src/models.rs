@@ -177,7 +177,7 @@ impl Default for AppSettings {
             overlay_font_adjust: 0,
             show_skin_icons: true,
             click_through: false,
-            hotkey: "Alt+Shift+V".to_string(),
+            hotkey: "Alt+V".to_string(),
         }
     }
 }

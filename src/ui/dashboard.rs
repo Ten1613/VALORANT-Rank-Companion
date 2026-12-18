@@ -136,11 +136,11 @@ pub(super) fn settings_button(
             }
             paint_hairline(ui);
             let hint = if !hotkey_ready {
-                "Alt+Shift+V 無法使用，請確認快捷鍵沒有被占用。"
+                "Alt+V 無法使用，請確認快捷鍵沒有被占用。"
             } else if overlay {
-                "穿透時按 Alt+Shift+V 恢復操作"
+                "穿透時按 Alt+V 恢復操作"
             } else {
-                "Alt+Shift+V  顯示或隱藏視窗"
+                "Alt+V  顯示或隱藏視窗"
             };
             ui.label(RichText::new(hint).color(TEXT_MUTED).size(11.5));
         },
